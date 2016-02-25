@@ -40,6 +40,6 @@ in the output file *rangequery.out*
 	shadoop rangequery test.grid rect:10,10,2000,3000 rangequery.out shape:rect
 
 #Further References
-* [SpatialHadoop official homepage](http//spatialhadoop.cs.umn.edu)
+* [SpatialHadoop official homepage](http://spatialhadoop.cs.umn.edu)
 * [Documentation of Java classes](http://spatialhadoop.cs.umn.edu/doc-2.3/)
 * [Blog articles about SpatialHadoop](http://aseldawy.blogspot.com/search/label/spatialhadoop)
