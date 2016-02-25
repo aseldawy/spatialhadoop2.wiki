@@ -18,7 +18,7 @@ SpatialHadoop ships with the following nine types of indexes.
 ## 1. Uniform Grid
 This index partitions the space into a uniform grid with equi-sized cells. The size of the grid is determined based on the input size such that, if the data is uniform, each grid cell would be stored in one HDFS block. We recommend using the grid index only if the data is uniformly distributed.
 
-![Grid index of 10 million tweets](../images/tweets_grid.png)
+![Grid index of 10 million tweets](images/tweets_grid.png)
 
 ## 2. STR
 STR stands for Sort-Tile-Recursive which is a variation of R-tree described in:
@@ -28,42 +28,42 @@ S. T. Leutenegger, M. A. Lopez and J. Edgington, "STR: a simple and efficient al
 
 We use STR to partition the data into several partitions such that each partition fits into an HDFS block. The records in each partition are stored as a simple text file in no particular order. Since STR does not replicate records, the boundaries of partitions might be expanded to completely enclose its contents which result in an overlap between partitions.
 
-![STR index of 10 million tweets](../images/tweets_str.png)
+![STR index of 10 million tweets](images/tweets_str.png)
 
 ## 3. R-tree
 An R-tree index is exactly the same as the STR tree with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access.
 
-![R-tree index of 10 million tweets](../images/tweets_str.png)
+![R-tree index of 10 million tweets](images/tweets_str.png)
 
 ## 4. STR+
 STR+ is very similar to STR tree. However, instead of assigning each record to one partition and expanded the partition, STR+ might replicate some records to multiple partitions in order to keep all the partitions completely disjoint.
 
-![STR+ index of 10 million tweets](../images/tweets_str.png)
+![STR+ index of 10 million tweets](images/tweets_str.png)
 
 ## 5. R+-tree
 The R+-tree is exactly the same as STR+ with additional *R-tree* local indexes inside each partition.
 
-![R+-tree index of 10 million tweets](../images/tweets_str.png)
+![R+-tree index of 10 million tweets](images/tweets_str.png)
 
 ## 6. Quad-tree
 This index uses Quad-tree partitioning for the data which keeps partitioning the space into four quadrants of equal size until each partition fits into one HDFS block. Quad-tree does not provide any local indexes which means that each partition is stored as a text file.
 
-![Quad-tree index of 10 million tweets](../images/tweets_quadtree.png)
+![Quad-tree index of 10 million tweets](images/tweets_quadtree.png)
 
 ## 7. K-d tree
 This index uses the K-d tree partitioning scheme to partition the space into equi-sized partitions such that each partition roughly fits in one HDFS block. Partitions in K-d tree are disjoint which means that some records might be replicated. No local indexes are currently supported for K-d trees.
 
-![K-d tree index of 10 million tweets](../images/tweets_kdtree.png)
+![K-d tree index of 10 million tweets](images/tweets_kdtree.png)
 
 ## 8. Z-Curve
 The Z-curve index partitions the records according to their order in the Z space filling curve. If the records are not points, their centroids are used to determine their location on the Z-curve. Each record is assigned to only one partition, i.e., no-replication, which means that partitions might overlap.
 
-![Z-curve index of 10 million tweets](../images/tweets_zcurve.png)
+![Z-curve index of 10 million tweets](images/tweets_zcurve.png)
 
 ## 9. Hilbert Curve
 The Hilbert curve index is very similar to the Z-curve index but it uses a Hilbert space filling curve instead of Z-curve.
 
-![Hilbert curve index of 10 million tweets](../images/tweets_hilbert.png)
+![Hilbert curve index of 10 million tweets](images/tweets_hilbert.png)
 
 # Index Layout on Disk
 In the latest version of SpatialHadoop, the index is stored as raw files in the file system which makes it portable to move between different file systems. Each index is stored as one directory with the following files.
