@@ -16,7 +16,7 @@ Where:
 SpatialHadoop ships with the following nine types of indexes.
 
 ## 1. Uniform Grid
-This index partitions the space into a uniform grid with equi-sized cells. The size of the grid is determined based on the input size such that, if the data is uniform, each grid cell would be stored in one HDFS block. We recommend using the grid index only if the data is uniformly distributed.
+This index partitions the space into a uniform grid with equi-sized cells. The size of the grid is determined based on the input size such that, if the data is uniform, each grid cell would be stored in one HDFS block. We recommend using the grid index only if the data is uniformly distributed. The following picture gives an example of how a grid index looks like for a dataset of 10 million tweets. Notice that this picture shows the *MBR* of each partition which can be slightly smaller than the corresponding grid cell as the MBR has to be packed to contain the underlying data.
 
 ![Grid index of 10 million tweets](images/tweets_grid.png)
 
@@ -26,32 +26,32 @@ STR stands for Sort-Tile-Recursive which is a variation of R-tree described in:
 S. T. Leutenegger, M. A. Lopez and J. Edgington, "STR: a simple and efficient algorithm for R-tree packing," Data Engineering, 1997. Proceedings. 13th International Conference on, Birmingham, 1997, pp. 497-506
 [doi: 10.1109/ICDE.1997.582015](http://dx.doi.org/10.1109/ICDE.1997.582015)
 
-We use STR to partition the data into several partitions such that each partition fits into an HDFS block. The records in each partition are stored as a simple text file in no particular order. Since STR does not replicate records, the boundaries of partitions might be expanded to completely enclose its contents which result in an overlap between partitions.
+We use STR to partition the data into several partitions such that each partition fits into an HDFS block. The records in each partition are stored as a simple text file in no particular order. Since STR does not replicate records, the boundaries of partitions might be expanded to completely enclose its contents which result in an overlap between partitions. The following picture gives an example of an STR index built for the same 10 million geo-tagged tweets mentioned earlier.
 
 ![STR index of 10 million tweets](images/tweets_str.png)
 
 ## 3. R-tree
-An R-tree index is exactly the same as the STR tree with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access.
+An R-tree index is exactly the same as the STR tree with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access. The following picture gives an example to the R-tree index. Notice that this picture is exactly the same as the one shown above for STR index because it only shows the global index.
 
 ![R-tree index of 10 million tweets](images/tweets_str.png)
 
 ## 4. STR+
-STR+ is very similar to STR tree. However, instead of assigning each record to one partition and expanded the partition, STR+ might replicate some records to multiple partitions in order to keep all the partitions completely disjoint.
+STR+ is very similar to STR tree. However, instead of assigning each record to one partition and expanded the partition, STR+ might replicate some records to multiple partitions in order to keep all the partitions completely disjoint. The picture below gives an example of an STR+ index. Notice that this picture is exactly the same as the STR index displayed earlier because this dataset contains only points which means that no replication is ever done.
 
 ![STR+ index of 10 million tweets](images/tweets_str.png)
 
 ## 5. R+-tree
-The R+-tree is exactly the same as STR+ with additional *R-tree* local indexes inside each partition.
+The R+-tree is exactly the same as STR+ with additional *R-tree* local indexes inside each partition. The picture below is an example of an R+-tree which is exactly the same as the R+-tree as the local indexes are not shown.
 
 ![R+-tree index of 10 million tweets](images/tweets_str.png)
 
 ## 6. Quad-tree
-This index uses Quad-tree partitioning for the data which keeps partitioning the space into four quadrants of equal size until each partition fits into one HDFS block. Quad-tree does not provide any local indexes which means that each partition is stored as a text file.
+This index uses Quad-tree partitioning for the data which keeps partitioning the space into four quadrants of equal size until each partition fits into one HDFS block. Quad-tree does not provide any local indexes which means that each partition is stored as a text file. The example below gives an example of a Quad-tree index. Notice that some partitions are *packed* to contain the underlying data and they might look smaller than the expected boundaries of the corresponding Quad-tree node. In addition, Quad-tree typically generates a larger number of partitions than R-tree as the regular space partitioning causes some partitions to be nearly empty which results in a greater number of partitions. Finally, you can notice in this picture that no partitions are created for Quad-tree nodes that are completely empty.
 
 ![Quad-tree index of 10 million tweets](images/tweets_quadtree.png)
 
 ## 7. K-d tree
-This index uses the K-d tree partitioning scheme to partition the space into equi-sized partitions such that each partition roughly fits in one HDFS block. Partitions in K-d tree are disjoint which means that some records might be replicated. No local indexes are currently supported for K-d trees.
+This index uses the K-d tree partitioning scheme to partition the space into equi-sized partitions such that each partition roughly fits in one HDFS block. Partitions in K-d tree are disjoint which means that some records might be replicated. No local indexes are currently supported for K-d trees. The following picture gives an example of a K-d tree for 10 million tweets.
 
 ![K-d tree index of 10 million tweets](images/tweets_kdtree.png)
 
@@ -69,7 +69,7 @@ The Hilbert curve index is very similar to the Z-curve index but it uses a Hilbe
 In the latest version of SpatialHadoop, the index is stored as raw files in the file system which makes it portable to move between different file systems. Each index is stored as one directory with the following files.
 
 * `\_master.grid`: Contains information about the global index, in other words, it contains meta information about the partitions.
-* `\_grid.wkt`: Another file that contains the same information as `_master.grid` but in a standard format that can be visualized using GIS applications, e.g., [QGIS](http://qgis.org/).
+* `\_grid.wkt`: Another file that contains the same information as `_master.grid` but in a standard format that can be visualized using GIS applications, e.g., [QGIS](http://qgis.org/). For example, all the pictures displayed above were generated using QGIS using these WKT files.
 * `part-xxxxx`: A set of files as one for each partition. If the index is a global-only index, e.g., K-d tree or grid, then each file is a text file with one object per line. If the index contains local indexes, e.g., R-tree and R+-tree, then each file contains an R-tree local index in addition to the data. The extension of each file indicates whether it is a text file (no extension) or R-tree (.rtree).
 
 ## Master file
