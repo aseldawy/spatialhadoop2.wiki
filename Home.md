@@ -6,19 +6,22 @@ The easiest way to install SpatialHadoop is to build a portable jar that can run
 
 1. Obtain the latest version of SpatialHadoop
 
-	git clone https://github.com/aseldawy/spatialhadoop2.git
+	`git clone https://github.com/aseldawy/spatialhadoop2.git`
 
 2. Build a portable jar
 
-	mvn assembly:assembly -DskipTests
+	`mvn assembly:assembly -DskipTests`
 
 3. Run the main class of SpatialHadoop using your installed Hadoop cluster
 
-	hadoop jar spatialhadoop-2.4-uber.jar
+	`hadoop jar spatialhadoop-2.4-uber.jar`
 
 Alternatively, you can integrate it with your installed Hadoop cluster by expanding the binary package into your Hadoop home directory.
+
 	tar -C $HADOOP_HOME -xvzf spatialhadoop-2.4-bin.tar.gz
+
 After that, you can run the main class of SpatialHadoop using the command
+
 	shadoop
 
 #Usage
