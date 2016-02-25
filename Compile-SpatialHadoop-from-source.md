@@ -7,7 +7,7 @@ You need to have the following tools installed to be abl to compile SPatialHadoo
 * Git (to obtain the source code only)
 
 # Compilation Steps
-1. **Obtain the source code**: You can use git to get the source code from github using the command
+First step: **Obtain the source code**: You can use git to get the source code from github using the command
 
     git clone https://github.com/aseldawy/spatialhadoop2.git
 
@@ -15,19 +15,19 @@ If you do not wish to use git, you can download the source code as an archive fr
 
     git checkout -b hadoop1 origin/hadoop1
 
-2. **Compile**: Navigate to the source code directory and issue the command:
+Second step: **Compile**: Navigate to the source code directory and issue the command:
 
     mvn compile
 
 This will compile the source code based on Apache Hadoop 2.x.
 
-3. **Generate a runnable jar**: To build a runnable jar file that contains the libraries of SpatialHadoop and can be run using the `hadoop jar` command, issue the following command:
+Third step: **Generate a runnable jar**: To build a runnable jar file that contains the libraries of SpatialHadoop and can be run using the `hadoop jar` command, issue the following command:
 
     mvn package
 
 Notice that the generated jar contains only the classes of SpatialHadoop without any third party libraries (e.g., JTS). This means you cannot run this jar unless your Hadoop distribution has all the required libraries.
 
-4. **Generate a portable redistributable package**: The following command will generate two types of a redistributable package of SpatialHadoop, a setup package, and a portable jar:
+Fourth step: **Generate a portable redistributable package**: The following command will generate two types of a redistributable package of SpatialHadoop, a setup package, and a portable jar:
 
     mvn assembly:assembly
 
