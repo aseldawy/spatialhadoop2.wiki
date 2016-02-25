@@ -52,4 +52,46 @@ In the latest version of SpatialHadoop, the index is stored as raw files in the 
 
 * `\_master.grid`: Contains information about the global index, in other words, it contains meta information about the partitions.
 * `\_grid.wkt`: Another file that contains the same information as `_master.grid` but in a standard format that can be visualized using GIS applications, e.g., [QGIS](http://qgis.org/).
-* `part-xxxxx`: A set of files as one for each partition. 
+* `part-xxxxx`: A set of files as one for each partition. If the index is a global-only index, e.g., K-d tree or grid, then each file is a text file with one object per line. If the index contains local indexes, e.g., R-tree and R+-tree, then each file contains an R-tree local index in addition to the data. The extension of each file indicates whether it is a text file (no extension) or R-tree (.rtree).
+
+## Master file
+The master file contains meta information about the partitions. Each line represents one partition and contains the following information separated by commas.
+* `cell ID`: A unique ID for the cell that this partition represents.
+* `x1`: The lowest x-coordinate of the minimum bounding rectangle (MBR) of the partition.
+* `y1`: The lowest y-coordinate of the partition MBR.
+* `x2`: The highest x-coordinate of the partition MBR.
+* `y2`: The highest y-coordinate of the partition MBR.
+* `record count`: Number of records in the partition.
+* `partition size`: Total size of this partition in bytes. Notice that if the partition is compressed, this number represents the uncompressed size. If the file is locally indexed using an R-tree, this number represents the data size not including the index.
+* `file name`: The name of the file, typically in the format `part-xxxxx`, which contains the data and, if exists, the local index of that partition.
+
+## Master.WKT file
+This file is never read by SpatialHadoop and is there for the sole reason of visualization of the global index. You can easily import this file into [QGIS](http://qgis.org/) or a similar GIS program to view how the global index looks like.
+
+# Access the index programmatically
+You can access both global and local indexes programmatically in case you write your own spatial operation. There are mainly two ways to access these indexes, in a MapReduce program, and in a standalone mode.
+
+## Access the index in MapReduce
+When you write a MapReduce job, you can access the global index in the job setup process, and the local index in the mapper.
+
+To access the global index, you need to use the [SpatialInputFormat3](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/mapreduce/SpatialInputFormat3.html). By default, this class parses the `rect` parameter in the configuration to run a range query against the index. In addition, you can supply your own `filter` function by supplying the class in the configuration parameter [SpatialSite.FilterClass](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/core/SpatialSite.html#FilterClass). For example, the [Skyline](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/operations/Skyline.html) operation defines a skyline filter using the command:
+
+    job.setClass(SpatialSite.FilterClass, SkylineFilter.class, BlockFilter.class);
+
+You can always define your own subclass of [BlockFilter](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/mapred/BlockFilter.html) and supply it in the job configuration to access the global index as SpatialHadoop sets up the job.
+
+In addition, you can access local indexes, if they exist, in the map function. If partitions are locally indexed using R-trees, SpatialHadoop will supply that tree to your map function. You can use the supplied R-trees for the query processing of the map function.
+
+## Access in a standalone mode
+You can also access both the global and local indexes without using the MapReduce engine. This can be useful if you are running interactive queries and do not want to pay the overhead of starting a MapReduce job. To access the global index, you can use the method [SpatialSite#getGlobalIndex](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/core/SpatialSite.html#getGlobalIndex(FileSystem,%20Path)) which takes a file system and a path to the index, and retrieves the underlying global index as an instance of [GlobalIndex](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/core/GlobalIndex.html). You can use that instance of GlobalIndex to decide which partitions you want to process.
+
+Once you decide which partition you need to process, you can retrieve the corresponding local index using the following code snippet:
+
+    FSDataInputStream in = fileSystem.open(rtree_path);
+    in.skip(8); // Skip the first eight bytes which contain the signature of the R-tree
+    RTree<Rectangle> rtree = new RTree<Rectangle>();
+    rtree.setStockObject(new Rectangle());
+    rtree.readFields(in);
+    // ... Process the R-tree
+    rtree.close(); // Automatically closes the underlying input stream
+
