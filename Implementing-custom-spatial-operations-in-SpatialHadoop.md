@@ -66,15 +66,14 @@ The final step is how to configure the job. We will focus on the parts that are 
 ## `RangeQuery.java`
 
     job.setNumReduceTasks(0);
-job.setClass(SpatialSite.FilterClass, RangeFilter.class, BlockFilter.class);
-RangeFilter.setQueryRange(job, queryShape);
-job.setMapperClass(Map.class);
-job.setInputFormat(RTreeInputFormat.class);
-job.set(QUERY_SHAPE_CLASS, queryShape.getClass().getName());
-job.set(QUERY_SHAPE, queryShape.toText(new Text()).toString());
-job.set(SpatialSite.SHAPE_CLASS, shape.getClass().getName());
+    job.setClass(SpatialSite.FilterClass, RangeFilter.class, BlockFilter.class);
+    RangeFilter.setQueryRange(job, queryShape);
+    job.setMapperClass(Map.class);
+    job.setInputFormat(RTreeInputFormat.class);
+    job.set(QUERY_SHAPE_CLASS, queryShape.getClass().getName());
+    job.set(QUERY_SHAPE, queryShape.toText(new Text()).toString());
+    job.set(SpatialSite.SHAPE_CLASS, shape.getClass().getName());
 
 Setting number of reduce jobs to zero ensures that the output of the map function goes directly to output. The filter function is set using job.setClass method. The query range used by the filter function is set using the RangeFilter.setQueryRange method. Then, the map function is set as normal. The input format is set to RTReeInputFormat since blocks are R-tree indexed. After that, the query shape is set in job configuration to make it accessible to the map function. Finally, the SHAPE_CLASS is set to indicate the type of shapes stored in input file.
 
 Once the job is configured correctly, it is submitted to SpatialHadoop for processing as a normal MapReduce job. The output is stored to HDFS in the configured output file. You can check the job counters to see how many splits were created and see that only the subset of blocks overlapping the query range were processed.
-
