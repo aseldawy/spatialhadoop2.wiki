@@ -31,7 +31,7 @@ Computes the convex hull of a set of points. The convex hull is the minimal conv
 * `-overwrite`: If provided, output file will be overwritten without notice. Otherwise, the job will fail if output file already exists.
 
 # Farthest Pair
-As its name states, this method compute the two points with the largest Euclidean distance. Since the two points forming the farthest pair are always two corners on the convex hull, this method assumes that the input points already form a convex hull. If the input is just a set of scattered points, you should call the [[convex hull:Convex_Hull]] operation first. The method does not explicitly call the convex hull operation to avoid unnecessary processing in case the input is already on a convex hull.
+As its name states, this method compute the two points with the largest Euclidean distance. Since the two points forming the farthest pair are always two corners on the convex hull, this method assumes that the input points already form a convex hull. If the input is just a set of scattered points, you should call the [[convex hull:convex-hull]] operation first. The method does not explicitly call the convex hull operation to avoid unnecessary processing in case the input is already on a convex hull.
 
       bin/shadoop farthestpair <input> <output> -overwrite
 
