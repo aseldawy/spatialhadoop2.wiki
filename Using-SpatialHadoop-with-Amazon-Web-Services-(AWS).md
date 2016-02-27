@@ -8,6 +8,7 @@ This tutorial describes how to set up a cluster on Amazon EC2 that runs SpatialH
 * Edit the file '<spatialhadoop>/src/contrib/ec2/bin/hadoop-ec2-env.sh'. Set HADOOP_VERSION to '1.2.1' and S3_BUCKET to '512500806257'. This bucket contains a recent Amazon image with Hadoop 1.2.1 installed. This will be used as the base version.
 * Edit the file `<spatialhadoop>/src/contrib/ec2/bin/hadoop-ec2-init-remote.sh`. Add the following (highlighted) line right after the line that starts with `HADOOP_HOME ...`.
 
+### `hadoop-ec2-init-remote.sh`
 
 	if [ "$IS_MASTER" == "true" ]; then
 	 MASTER_HOST=`wget -q -O - http://169.254.169.254/latest/meta-data/local-hostname`
@@ -21,10 +22,9 @@ This tutorial describes how to set up a cluster on Amazon EC2 that runs SpatialH
 	# Modify this section to customize your Hadoop cluster.
 	################################################################################
 
-
 Note: You can replace 'spatialhadoop-2.3.tar.gz' with 'spatialhadoop-latest.tar.gz'. This will install a more recent version of SpatialHadoop which has some new features and bug fixes. However, it might not be as stable as the release version.
 
-+ Now your cluster is ready to start. You can launch a new cluster by typing
+* Now your cluster is ready to start. You can launch a new cluster by typing
 
     bin/hadoop-ec2 launch-cluster test-cluster 2
 
