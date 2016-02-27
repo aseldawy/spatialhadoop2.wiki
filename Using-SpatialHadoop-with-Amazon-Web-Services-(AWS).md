@@ -27,6 +27,8 @@ Note: You can replace 'spatialhadoop-2.3.tar.gz' with 'spatialhadoop-latest.tar.
 
 * Now your cluster is ready to start. You can launch a new cluster by typing
 
+ .
+
     bin/hadoop-ec2 launch-cluster test-cluster 2
 
 For more details, check [how to run Hadoop on Amazon EC2](http://wiki.apache.org/hadoop/AmazonEC2).
