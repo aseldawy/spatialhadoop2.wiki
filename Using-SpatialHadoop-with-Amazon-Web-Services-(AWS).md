@@ -1,6 +1,6 @@
 This page describes how to use SpatialHadoop with Amazon Web Services (AWS). First, we describe how to setup SpatialHadoop using Amazon EC2, and then we describe how to use it with Amazon Elastic MapReduce (EMR).
 
-# Setting up SpatialHadoop on Amazon EC2
+## Setting up SpatialHadoop on Amazon EC2
 This tutorial describes how to set up a cluster on Amazon EC2 that runs SpatialHadoop. The process is very similar to install Hadoop with an extra step that installs SpatialHadoop.
 
 * The first step is to download and expand the latest SpatialHadoop binary folder in your local machine.
@@ -33,7 +33,7 @@ Note: You can replace 'spatialhadoop-2.3.tar.gz' with 'spatialhadoop-latest.tar.
 
 For more details, check [how to run Hadoop on Amazon EC2](http://wiki.apache.org/hadoop/AmazonEC2).
 
-# Using SpatialHadoop with Amazon Elastic MapReduce (EMR)
+## Using SpatialHadoop with Amazon Elastic MapReduce (EMR)
 
 Amazon provides an alternative way to running MapReduce job through the [Elastic MapReduce (EMR)](http://aws.amazon.com/elasticmapreduce/) service. The service takes the burden of configuring and starting the Hadoop cluster using a simple web console or through a command line interface. SpatialHadoop can run on EMR clusters by providing a [bootstrap action](https://docs.aws.amazon.com/ElasticMapReduce/latest/DeveloperGuide/emr-plan-bootstrap.html) that installs SpatialHadoop as the cluster is starting.
 
