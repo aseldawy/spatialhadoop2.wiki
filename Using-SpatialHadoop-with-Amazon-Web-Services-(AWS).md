@@ -6,7 +6,7 @@ This tutorial describes how to set up a cluster on Amazon EC2 that runs SpatialH
 * The first step is to download and expand the latest SpatialHadoop binary folder in your local machine.
 * Edit the file '<spatialhadoop>/src/contrib/ec2/bin/hadoop-ec2-env.sh'. Set the values of 'AWS_ACCOUNT_ID', 'AWS_ACCESS_KEY_ID' and 'AWS_SECRET_ACCESS_KEY' as your Amazon EC2 account. This ensures that the script can access your Amazon account and start the instances there. For more details, check how to run Hadoop on Amazon EC2.
 * Edit the file '<spatialhadoop>/src/contrib/ec2/bin/hadoop-ec2-env.sh'. Set HADOOP_VERSION to '1.2.1' and S3_BUCKET to '512500806257'. This bucket contains a recent Amazon image with Hadoop 1.2.1 installed. This will be used as the base version.
-* Edit the file '<spatialhadoop>/src/contrib/ec2/bin/hadoop-ec2-init-remote.sh'. Add the following (highlighted) line right after the line that starts with 'HADOOP_HOME ...'.
+* Edit the file `<spatialhadoop>/src/contrib/ec2/bin/hadoop-ec2-init-remote.sh`. Add the following (highlighted) line right after the line that starts with `HADOOP_HOME ...`.
 
 
     if [ "$IS_MASTER" == "true" ]; then
@@ -55,7 +55,7 @@ Hint: Leaving the "Optional arguments" feed blank will automatically install the
 ![Add you SpatialHadoop commands using the custom jar option](images/shadoop-emr-step-add.png)
 
 Enter a suitable name for the step and specify the JAR location as `/home/hadoop/spatialhadoop-main.jar`. In the "arguments" field, specify the command you would like to run along with any arguments as shown in the figure below.
-![Specify the parameters for the SpatialHadoop command you want to run](http://spatialhadoop.cs.umn.edu/images/shadoop-emr-step-details.png)
+![Specify the parameters for the SpatialHadoop command you want to run](images/shadoop-emr-step-details.png)
 
 Hint: Repeat the last step as many times as you want for each command you would like to run.
 
