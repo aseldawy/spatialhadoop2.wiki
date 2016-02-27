@@ -15,6 +15,7 @@ This tutorial describes how to set up a cluster on Amazon EC2 that runs SpatialH
 	fi
 
 	HADOOP_HOME=`ls -d /usr/local/hadoop-*`
+	#################### Add only the following line ###################
 	wget -qO- http://spatialhadoop.cs.umn.edu/downloads/spatialhadoop-2.3.tar.gz | tar --directory $HADOOP_HOME -xvz
 
 	################################################################################
