@@ -17,7 +17,7 @@ The main storage format for spatial data types in SpatialHadoop is the text form
 
 To define your own data type, you need to define it as a new class that implements the Shape interface. For convenience, you could choose to extend one of the standard data types and built on top of it instead of building a class from scratch. For example, let's say that your files contain records represented as rectangles. Unlike the standard rectangles, each rectangle has an additional ID that precedes the coordinates of the rectangle. You can extend the rectangle class and add an additional ID field.
 
-## `Rectangle.java`
+## `RectangleID.java`
 
     public class RectangleID extends Rectangle {
        private int id;
