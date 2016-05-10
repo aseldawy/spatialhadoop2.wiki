@@ -15,7 +15,7 @@ The main storage format for spatial data types in SpatialHadoop is the text form
 
 # User-defined data types
 
-The first step is to add SpatialHadop as an external library to your project. You can follow that [[tutorial|Use-SpatialHadoop-as-an-external-library]] or use the virtual machine image that is available on the [SpatialHadoop web page](http://spatialhadoop.cs.umn.edu/). The example shown on this page is already available in that virtual machine image.
+The first step is to add SpatialHadop as an external library to your project. You can follow that [[tutorial|Use-SpatialHadoop-as-an-external-library]] or use the virtual machine image that is available on the [SpatialHadoop web page](http://spatialhadoop.cs.umn.edu/). The example shown on this page is already available in that virtual machine image. This example is also available on this [github repository](https://github.com/aseldawy/spatialhadoop-example).
 
 To define your own data type, you need to define it as a new class that implements the Shape interface. For convenience, you could choose to extend one of the standard data types and built on top of it instead of building a class from scratch.
 For example, let's say that your files contain records represented as rectangles. Unlike the standard rectangles, each rectangle in your file has an additional ID that precedes the coordinates of the rectangle. You can extend the rectangle class and add an additional ID field.
