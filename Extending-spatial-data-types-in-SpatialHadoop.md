@@ -15,14 +15,17 @@ The main storage format for spatial data types in SpatialHadoop is the text form
 
 # User-defined data types
 
-To define your own data type, you need to define it as a new class that implements the Shape interface. For convenience, you could choose to extend one of the standard data types and built on top of it instead of building a class from scratch. For example, let's say that your files contain records represented as rectangles. Unlike the standard rectangles, each rectangle has an additional ID that precedes the coordinates of the rectangle. You can extend the rectangle class and add an additional ID field.
+The first step is to add SpatialHadop as an external library to your project. You can follow that [[tutorial|Use-SpatialHadoop-as-an-external-library]] or use the virtual machine image that is available on the [SpatialHadoop web page](http://spatialhadoop.cs.umn.edu/). The example shown on this page is already available in that virtual machine image.
+
+To define your own data type, you need to define it as a new class that implements the Shape interface. For convenience, you could choose to extend one of the standard data types and built on top of it instead of building a class from scratch.
+For example, let's say that your files contain records represented as rectangles. Unlike the standard rectangles, each rectangle in your file has an additional ID that precedes the coordinates of the rectangle. You can extend the rectangle class and add an additional ID field.
 
 ## `RectangleID.java`
 
     public class RectangleID extends Rectangle {
        private int id;
 
-The new field must be also written when an object of this class is serialized over network. This is required by SpatialHadoop (and Hadoop) when objects are transferred from mappers to reducers. This can be done as follows.
+The new field must also be written when an object of this class is serialized over network. This is required by SpatialHadoop (and Hadoop) when objects are transferred from mappers to reducers. This can be done as follows.
 
     public void write(DataOutput out) throws IOException {
         out.writeInt(id);
@@ -34,22 +37,22 @@ The new field must be also written when an object of this class is serialized ov
         super.readFields(in);
     }
 
-You need also to specify the format of the input file that contains objects of this type. This is done by implementing two methods fromText and toText.
+You need also to specify the format of the input file that contains objects of this type. This is done by implementing two methods `fromText` and `toText`.
 
-The first method takes as input a text that represents a line read from the input file, and parses it to fill the target object. The second method does the exact opposite of this. It takes a Text object and serializes the information stored in this object to this text. It should not add a terminating new line as this is added by the framework itself. The implementation of these two method will look like this.
+The first method takes as input a `Text` that represents a line read from the input file, and parses it to fill the target object. The second method does the exact opposite of this. It takes a Text object and serializes the information stored in this object to this text. It should *not* add a terminating new line as this is added by the framework itself. The implementation of these two method will look like this.
 
 
-	public void fromText(Text text) {
-		id = TextSerializerHelper.consumeInt(text, ',');
-		super.fromText(text);
-	}
+    public void fromText(Text text) {
+      id = TextSerializerHelper.consumeInt(text, ',');
+      super.fromText(text);
+    }
 
-	public Text toText(Text text) {
-		TextSerializerHelper.serializeInt(id, text, ',');
-		return super.toText(text);
-	}
+    public Text toText(Text text) {
+      TextSerializerHelper.serializeInt(id, text, ',');
+      return super.toText(text);
+    }
 
-Finally, you need to override the `clone` method in the new data type.
+Finally, you need to override the `clone` method in the new data type. This allows SpatialHadoop to create new instances of an object as needed by some operations (such as the spatial join operaiton).
 
     public RectangleID clone() {
       RectangleID c = new RectangleID();
@@ -58,8 +61,12 @@ Finally, you need to override the `clone` method in the new data type.
       return c;
     }
 
-Once you're done with this class, you can use it with the existing operations (range query, kNN and spatial join). You need to package your class in a JAR file so that SpatialHadoop can load it. Let us assume the JAR file is called 'recid.jar', the command line for running a range query could be as follows.
+Once you're done with this class, you can use it with the existing operations (range query, kNN and spatial join). You need to package your class in a JAR file so that SpatialHadoop can load it. If you use Maven, you can generate the JAR file by issuing the following command:
 
-    bin/shadoop rangequery -libjars recid.jar input-filename rect:500,500,1000,1000 shape:RectangleID
+    mvn package
+
+The JAR is typically generated under the `target` subdirectory in your project home. Let us assume the JAR file is called 'example-0.0.1-SNAPSHOT.jar', the command line for running a range query could be as follows.
+
+    shadoop rangequery -libjars target/example-0.0.1-SNAPSHOT.jar rectangle_id.csv rect:0,0,5000,5000 shape:edu.umn.cs.spatialHadoop.example.RectangleID
 
 Note that you should use the fully qualified name of the class (i.e., package + class name).
