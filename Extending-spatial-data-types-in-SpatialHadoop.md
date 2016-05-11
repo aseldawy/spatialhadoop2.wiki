@@ -15,7 +15,7 @@ The main storage format for spatial data types in SpatialHadoop is the text form
 
 # User-defined data types
 
-The first step is to add SpatialHadop as an external library to your project. You can follow that [[tutorial|Use-SpatialHadoop-as-an-external-library]] or use the virtual machine image that is available on the [SpatialHadoop web page](http://spatialhadoop.cs.umn.edu/). The example shown on this page is already available in that virtual machine image. This example is also available on this [github repository](https://github.com/aseldawy/spatialhadoop-example).
+The first step is to add SpatialHadop as an external library to your project. You can follow that [[tutorial|Use-SpatialHadoop-as-an-external-library]] or use the virtual machine image that is available on the [SpatialHadoop web page](http://spatialhadoop.cs.umn.edu/). The example shown on this page is already available in that virtual machine image. This example is also available on the following GitHub repository. [SpatialHadoop example on GitHub](https://github.com/aseldawy/spatialhadoop-example).
 
 To define your own data type, you need to define it as a new class that implements the Shape interface. For convenience, you could choose to extend one of the standard data types and built on top of it instead of building a class from scratch.
 For example, let's say that your files contain records represented as rectangles. Unlike the standard rectangles, each rectangle in your file has an additional ID that precedes the coordinates of the rectangle. You can extend the rectangle class and add an additional ID field.
@@ -68,5 +68,8 @@ Once you're done with this class, you can use it with the existing operations (r
 The JAR is typically generated under the `target` subdirectory in your project home. Let us assume the JAR file is called 'example-0.0.1-SNAPSHOT.jar', the command line for running a range query could be as follows.
 
     shadoop rangequery -libjars target/example-0.0.1-SNAPSHOT.jar rectangle_id.csv rect:0,0,5000,5000 shape:edu.umn.cs.spatialHadoop.example.RectangleID
+
+You can find a sample test file on the following link.
+https://github.com/aseldawy/spatialhadoop-example/blob/master/src/test/resources/rectangle_id.csv
 
 Note that you should use the fully qualified name of the class (i.e., package + class name).
