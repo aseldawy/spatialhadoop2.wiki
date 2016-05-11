@@ -69,7 +69,7 @@ The JAR is typically generated under the `target` subdirectory in your project h
 
     shadoop rangequery -libjars target/example-0.0.1-SNAPSHOT.jar rectangle_id.csv rect:0,0,5000,5000 shape:edu.umn.cs.spatialHadoop.example.RectangleID
 
+Note that you should use the fully qualified name of the class (i.e., package + class name).
+
 You can find a sample test file on the following link.
 https://github.com/aseldawy/spatialhadoop-example/blob/master/src/test/resources/rectangle_id.csv
-
-Note that you should use the fully qualified name of the class (i.e., package + class name).
