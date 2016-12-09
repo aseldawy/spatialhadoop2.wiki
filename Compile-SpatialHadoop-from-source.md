@@ -33,7 +33,7 @@ Fourth step: **Generate a portable redistributable package**: The following comm
 
 After running this command, you will find two files in the '/target' directory.
 
-* A JAR file that ends in '-emr.jar'. This file includes the classes of SpatialHadoop as well as all the non-standard third part libraries such as JTS and ESRI-Geometry-API. You can use this JAR file to run in a standard Apache Hadoop version.
+* A JAR file that ends in '-uber.jar'. This file includes the classes of SpatialHadoop as well as all the non-standard third part libraries such as JTS and ESRI-Geometry-API. You can use this JAR file to run in a standard Apache Hadoop version. This is also a reasonable option to use with Amazon Web Services (AWS) including Amazon Elastic MapReduce (EMR) as AWS contains only standard Hadoop distributions without SpatialHadoop.
 
 * An archive that ships SpatialHadoop main JAR file along with other required files. All the files are laid out in a similar structure to Apache Hadoop to make it easier to install on an existing installation of Hadoop. All you need to do is to extract this package int the Hadoop home of every cluster node and then restart the cluster to let all nodes load their libraries.
 
