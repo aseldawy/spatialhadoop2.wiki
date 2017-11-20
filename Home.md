@@ -1,4 +1,4 @@
-#SpatialHadoop
+# SpatialHadoop
 SpatialHadoop is an extensive extension to Hadoop that provides efficient handling of big spatial data. It provides spatial data types, spatial indexes, spatial operations, and visualization. The data types include `Point`, `Linestring`, and `Polygon`. It also ships with a wide range of scalable indexes including grid, R-tree, R+-tree, Quad-tree, K-d tree, Z-Curve, and Hilbert Curve. In addition, it uses these indexes to speed up various spatial operations such as range query, k nearest neighbor (kNN), spatial join, Voronoi Diagram, Delaunay Triangulation, polygon union, convex hull, skyline, and others. SpatialHadoop contains also an extensible visualization framework that can produce single-level and multilevel visualizations for big spatial data.
 
 #Install
