@@ -9,7 +9,7 @@ Where:
 
 * <inpath> is the input file
 * <outpath> is the output path where the index will be stored
-* <sindex> is the type of index you can build which can take one of the values `grid`, `rtree`, `r+tree`, `str`, `str+`, `quadtree`, `kdtree`, `zcurve`, or `hilbert`, which are described shortly.
+* <sindex> is the type of index you can build which can take one of the values `grid`, `rtree`, `r+tree`, `r*tree`, `r*tree+`, `str`, `str+`, `quadtree`, `kdtree`, `zcurve`, or `hilbert`, which are described shortly.
 * <shape> the type of shapes stored in the input file. This should be either a fully-qualified class name that extends the type [Shape](http://spatialhadoop.cs.umn.edu/doc-2.3/edu/umn/cs/spatialHadoop/core/Shape.html), or one of the short names of basic shapes such as `point` or `rectangle`.
 
 # Types of Indexes
@@ -20,47 +20,42 @@ This index partitions the space into a uniform grid with equi-sized cells. The s
 
 ![Grid index of 10 million tweets](images/tweets_grid.png)
 
-## 2. STR
+## 2,3. R*-tree, R*-tree+
+This index uses the R*-tree splitting algorithm to divide the space into *good looking* partitions. This technique is adapted from the [R*-tree paper](https://doi.org/10.1145/93605.98741). It tries to create square partitions of equal sizes with a little overlap and overall area. To use the R*-tree index, add the parameter `sindex:r*tree` to the indexing command. A variation of this technique can be used with the parameter `sindex:r*tree+` which, in addition to using the R*-tree partitioning algorithm, ensures that the resulting partitions are non-overlapped by replicating the records that overlap multiple partitions. It is good to know that if the input dataset consists only of points, both `r*tree` and `r*tree+` will behave exactly in the same way. The picture below shows an example of an R*-tree-based index with 10 million points.
+
+![R*-tree index of 10 million tweets](images/tweets_rstar.png)
+
+## 4,5. STR, STR+
 STR stands for Sort-Tile-Recursive which is a variation of R-tree described in:
 
 S. T. Leutenegger, M. A. Lopez and J. Edgington, "STR: a simple and efficient algorithm for R-tree packing," Data Engineering, 1997. Proceedings. 13th International Conference on, Birmingham, 1997, pp. 497-506
 [doi: 10.1109/ICDE.1997.582015](http://dx.doi.org/10.1109/ICDE.1997.582015)
 
-We use STR to partition the data into several partitions such that each partition fits into an HDFS block. The records in each partition are stored as a simple text file in no particular order. Since STR does not replicate records, the boundaries of partitions might be expanded to completely enclose its contents which result in an overlap between partitions. The following picture gives an example of an STR index built for the same 10 million geo-tagged tweets mentioned earlier.
+We use STR to partition the data into several partitions such that each partition fits into an HDFS block. The records in each partition are stored as a simple text file in no particular order. Since STR does not replicate records, the boundaries of partitions might be expanded to completely enclose its contents which result in an overlap between partitions. A variation of this technique is called `str+` which ensures that partitions are non-overlapping by replicating records that overlap multiple partitions. The following picture gives an example of an STR index built for the same 10 million geo-tagged tweets mentioned earlier.
 
 ![STR index of 10 million tweets](images/tweets_str.png)
 
-## 3. R-tree
-An R-tree index is exactly the same as the STR tree with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access. The following picture gives an example to the R-tree index. Notice that this picture is exactly the same as the one shown above for STR index because it only shows the global index.
+## 6,7. R-tree, R+-tree
+An R-tree (R+-tree) index is exactly the same as the STR (STR+) index with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access. The following picture gives an example to the R-tree index. Notice that this picture is exactly the same as the one shown above for STR index because it only shows the global index.
 
 ![R-tree index of 10 million tweets](images/tweets_str.png)
 
-## 4. STR+
-STR+ is very similar to STR tree. However, instead of assigning each record to one partition and expanded the partition, STR+ might replicate some records to multiple partitions in order to keep all the partitions completely disjoint. The picture below gives an example of an STR+ index. Notice that this picture is exactly the same as the STR index displayed earlier because this dataset contains only points which means that no replication is ever done.
-
-![STR+ index of 10 million tweets](images/tweets_str.png)
-
-## 5. R+-tree
-The R+-tree is exactly the same as STR+ with additional *R-tree* local indexes inside each partition. The picture below is an example of an R+-tree which is exactly the same as the R+-tree as the local indexes are not shown.
-
-![R+-tree index of 10 million tweets](images/tweets_str.png)
-
-## 6. Quad-tree
+## 8. Quad-tree
 This index uses Quad-tree partitioning for the data which keeps partitioning the space into four quadrants of equal size until each partition fits into one HDFS block. Quad-tree does not provide any local indexes which means that each partition is stored as a text file. The example below gives an example of a Quad-tree index. Notice that some partitions are *packed* to contain the underlying data and they might look smaller than the expected boundaries of the corresponding Quad-tree node. In addition, Quad-tree typically generates a larger number of partitions than R-tree as the regular space partitioning causes some partitions to be nearly empty which results in a greater number of partitions. Finally, you can notice in this picture that no partitions are created for Quad-tree nodes that are completely empty.
 
 ![Quad-tree index of 10 million tweets](images/tweets_quadtree.png)
 
-## 7. K-d tree
+## 9. K-d tree
 This index uses the K-d tree partitioning scheme to partition the space into equi-sized partitions such that each partition roughly fits in one HDFS block. Partitions in K-d tree are disjoint which means that some records might be replicated. No local indexes are currently supported for K-d trees. The following picture gives an example of a K-d tree for 10 million tweets.
 
 ![K-d tree index of 10 million tweets](images/tweets_kdtree.png)
 
-## 8. Z-Curve
+## 10. Z-Curve
 The Z-curve index partitions the records according to their order in the Z space filling curve. If the records are not points, their centroids are used to determine their location on the Z-curve. Each record is assigned to only one partition, i.e., no-replication, which means that partitions might overlap.
 
 ![Z-curve index of 10 million tweets](images/tweets_zcurve.png)
 
-## 9. Hilbert Curve
+## 11. Hilbert Curve
 The Hilbert curve index is very similar to the Z-curve index but it uses a Hilbert space filling curve instead of Z-curve.
 
 ![Hilbert curve index of 10 million tweets](images/tweets_hilbert.png)
