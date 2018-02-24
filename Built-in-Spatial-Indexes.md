@@ -36,9 +36,9 @@ We use STR to partition the data into several partitions such that each partitio
 ![STR index of 10 million tweets](images/tweets_str.png)
 
 ## 6,7. R-tree, R+-tree
-An R-tree (R+-tree) index is exactly the same as the STR (STR+) index with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access. The following picture gives an example to the R-tree index. Notice that this picture is exactly the same as the one shown above for STR index because it only shows the global index.
+An R-tree (R+-tree) index is exactly the same as the R*-tree (R*-tree+) index with an additional level of *local-indexes* inside each partition. Each partition is stored as a local R-tree optimized for disk access. The following picture gives an example to the R-tree index. Notice that this picture is exactly the same as the one shown above for R*-tree index because it only shows the global index.
 
-![R-tree index of 10 million tweets](images/tweets_str.png)
+![R-tree index of 10 million tweets](images/tweets_rstar.png)
 
 ## 8. Quad-tree
 This index uses Quad-tree partitioning for the data which keeps partitioning the space into four quadrants of equal size until each partition fits into one HDFS block. Quad-tree does not provide any local indexes which means that each partition is stored as a text file. The example below gives an example of a Quad-tree index. Notice that some partitions are *packed* to contain the underlying data and they might look smaller than the expected boundaries of the corresponding Quad-tree node. In addition, Quad-tree typically generates a larger number of partitions than R-tree as the regular space partitioning causes some partitions to be nearly empty which results in a greater number of partitions. Finally, you can notice in this picture that no partitions are created for Quad-tree nodes that are completely empty.
