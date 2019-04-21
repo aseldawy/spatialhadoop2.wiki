@@ -11,9 +11,7 @@ First step: **Obtain the source code**: You can use git to get the source code f
 
     git clone https://github.com/aseldawy/spatialhadoop2.git
 
-If you do not wish to use git, you can download the source code as an archive from the [project page at github](https://github.com/aseldawy/spatialhadoop2). By default, you get the source code that compiles against Apache Hadoop 2.x. Instead, if you are interested in compiling against Apache Hadoop 1.x, you need to switch to branch 'hadoop1' by typing the following command:
-
-    git checkout -b hadoop1 origin/hadoop1
+If you do not wish to use git, you can download the source code as an archive from the [project page at github](https://github.com/aseldawy/spatialhadoop2).
 
 Second step: **Compile**: Navigate to the source code directory and issue the command:
 
